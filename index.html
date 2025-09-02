@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meine App</title>
+<style>
+:root {
+  --bg-color: #ffffff;
+  --text-color: #000000;
+  --button-bg: #40E0D0;
+  --button-text: #ffffff;
+  --button-hover-light: rgba(0,0,0,0.1);
+  --button-hover-dark: rgba(255,76,76,0.3);
+}
+
+body {
+  display: flex;
+  height: 100vh;
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  transition: all 0.3s ease;
+}
+
+/* Dark Mode */
+body.dark-mode {
+  --bg-color: #1e1e1e;
+  --text-color: #ffffff;
+  --button-bg: #2a2a2a;
+  --button-text: #ffffff;
+}
+
+/* Sidebar */
+#sidebar {
+  width: 200px;
+  background-color: var(--button-bg);
+  color: var(--button-text);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+#sidebar.collapsed {
+  width: 60px;
+}
+#sidebar.collapsed button span {
+  display: none;
+}
+#sidebar.collapsed #sidebar-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#sidebar hr { border: 1px solid white; margin: 10px 0; }
+
+#sidebar button {
+  margin: 5px 0;
+  width: 100%;
+  border: 2px solid white;
+  background-color: transparent;
+  color: inherit;
+  border-radius: 5px;
+  padding: 8px;
+  cursor: pointer;
+  text-align: center;
+  font-size: 22px;
+  transition: all 0.3s ease;
+}
+#sidebar button span { font-size: 14px; margin-left:6px; }
+
+/* Hover Effekte */
+body.light-mode #sidebar button:hover { background-color: var(--button-hover-light); }
+body.dark-mode #sidebar button:hover { background-color: var(--button-hover-dark); }
+
+/* Aktiver Button */
+#sidebar button.active { background-color: #40E0D0; color: #fff; }
+body.dark-mode #sidebar button.active { color:#ff4c4c; text-shadow:0 0 12px #ff4c4c; border-color:#ff4c4c; background-color:transparent; }
+
+/* Sidebar unten */
+#sidebar-bottom { text-align:center; margin-top:20px; }
+#uhrDatum { margin-bottom:8px; }
+
+/* Dark/Light Icon */
+#darkModeToggle { background:none; border:none; font-size:24px; cursor:pointer; color:inherit; }
+
+/* Hauptbereich */
+#mainContent { flex:1; padding:10px; overflow-y:auto; transition:all 0.3s ease; background-color: var(--bg-color); color: var(--text-color); }
+h1 { margin-top:0; }
+
+/* Seiten */
+.page { display:none; }
+.page.active { display:block; }
+
+/* Modal/Popup */
+.modal { display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; overflow:auto; background-color:rgba(0,0,0,0.5);}
+.modal-content { background-color:#fff; margin:10% auto; padding:20px; border-radius:12px; width:320px; box-shadow:0 5px 15px rgba(0,0,0,0.3); transition: all 0.3s ease;}
+body.dark-mode .modal-content { background-color:#2a2a2a; color:#fff; }
+
+/* Inputs, Textareas, Tabellen */
+textarea,input{ border:2px solid #40E0D0; border-radius:5px; padding:4px; width:100%; box-sizing:border-box; background-color:#fff; color:#000; transition: all 0.3s ease;}
+body.dark-mode textarea, body.dark-mode input{ background-color:#2a2a2a; color:#fff; border-color:#ff4c4c; }
+
+table{ width:100%; border-collapse:collapse; margin-top:10px; transition: all 0.3s ease; }
+table, th, td{ border:1px solid #ccc; }
+th, td{ padding:6px; text-align:left; }
+body.dark-mode table, body.dark-mode th, body.dark-mode td{ border-color:#555; color:#fff; background-color:#2a2a2a; }
+
+/* Kalender Buttons */
+.kalenderBtn { border:2px solid #40E0D0; background:transparent; color:#40E0D0; border-radius:6px; padding:5px 10px; cursor:pointer; transition:all 0.3s ease; }
+.kalenderBtn:hover { background-color:#40E0D0; color:#fff; }
+body.dark-mode .kalenderBtn { border-color:#ff4c4c; color:#ff4c4c; }
+body.dark-mode .kalenderBtn:hover { background-color:#ff4c4c; color:#fff; }
+
+/* Responsive */
+@media (max-width:600px){
+  body{flex-direction:column;}
+  #sidebar{width:100%; flex-direction:row; justify-content:space-around; margin-bottom:5px;}
+  #mainContent{padding:5px;}
+  h1{font-size:1.5em;}
+  button{width:auto; font-size:18px;}
+}
+</style>
+</head>
+<body class="light-mode">
+
+<!-- Sidebar -->
+<div id="sidebar">
+  <div>
+    <button onclick="toggleSidebar()">☰</button>
+    <hr>
+    <button id="btnStart" onclick="showPage('startPage', this)">🏠 <span>Start</span></button>
+    <button id="btnNotizen" onclick="showPage('notizenPage', this)">📝 <span>Notizen</span></button>
+    <button id="btnFinanzen" onclick="showPage('finanzenPage', this)">💰 <span>Finanzen</span></button>
+    <button onclick="openModal('kalenderModal')">📅 <span>Kalender</span></button>
+  </div>
+  <div id="sidebar-bottom">
+    <div id="uhrDatum">
+      <div id="uhr"></div>
+      <div id="datum"></div>
+    </div>
+    <button id="darkModeToggle" onclick="toggleDarkMode()">🌗</button>
+  </div>
+</div>
+
+<!-- Hauptinhalt -->
+<div id="mainContent">
+  <div id="startPage" class="page active">
+    <h1>Willkommen 👋</h1>
+    <p>Wähle links Notizen, Finanzen oder Kalender, um loszulegen.</p>
+  </div>
+  <div id="notizenPage" class="page">
+    <h2>Notizen</h2>
+    <textarea id="notizenText"></textarea><br>
+    <button onclick="speichernNotizen()">Speichern</button>
+    <button onclick="exportNotizen()">Exportieren</button>
+    <input type="file" id="importNotizenFile" style="display:none" onchange="importNotizen(event)">
+    <button onclick="document.getElementById('importNotizenFile').click()">Importieren</button>
+  </div>
+  <div id="finanzenPage" class="page">
+    <h2>Finanzen</h2>
+    <table id="finanzenTable">
+      <thead>
+        <tr>
+          <th>Datum</th><th>Einnahmen</th><th>Ausgaben</th><th>Kategorie</th><th>Notiz</th><th>Aktion</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button onclick="neuerFinanzEintrag()">Neuer Eintrag</button>
+    <button onclick="exportFinanzen()">Exportieren</button>
+    <input type="file" id="importFinanzenFile" style="display:none" onchange="importFinanzen(event)">
+    <button onclick="document.getElementById('importFinanzenFile').click()">Importieren</button>
+  </div>
+</div>
+
+<!-- Kalender Modal -->
+<div id="kalenderModal" class="modal">
+  <div class="modal-content">
+    <h2>📅 Kalender</h2>
+    <div id="kalenderHeader" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <button onclick="prevMonat()">&#8592;</button>
+      <span id="monatJahr"></span>
+      <button onclick="nextMonat()">&#8594;</button>
+    </div>
+    <div id="kalenderRaster" style="display:grid; grid-template-columns:repeat(7,1fr); gap:3px;"></div>
+    <div id="kalenderNotizBox" style="margin-top:10px; display:none;">
+      <input type="text" id="kalenderNotizInput" placeholder="Notiz hinzufügen">
+      <button onclick="speicherKalenderNotiz()">Speichern</button>
+    </div>
+    <button style="margin-top:10px;" onclick="closeModal('kalenderModal')">Schließen</button>
+  </div>
+</div>
+
+<script>
+// Dark/Light Mode
+function toggleDarkMode(){
+  document.body.classList.toggle("dark-mode");
+  document.body.classList.toggle("light-mode");
+  renderKalender(aktuellerMonat, aktuellesJahr);
+}
+
+// Sidebar ein/aus
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+// Seiten wechseln
+function showPage(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('#sidebar button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+// Modal
+function openModal(id){ document.getElementById(id).style.display='block'; }
+function closeModal(id){ document.getElementById(id).style.display='none'; }
+
+// Uhr & Datum
+function updateUhrDatum(){
+  const jetzt=new Date();
+  document.getElementById('uhr').innerText = jetzt.toLocaleTimeString();
+  document.getElementById('datum').innerText = jetzt.toLocaleDateString();
+}
+setInterval(updateUhrDatum,1000); updateUhrDatum();
+
+// Notizen
+const notizenKey="meine_notizen"; const textarea=document.getElementById('notizenText');
+textarea.value=localStorage.getItem(notizenKey)||"";
+function speichernNotizen(){ localStorage.setItem(notizenKey, textarea.value); alert("Notizen gespeichert!"); }
+function exportNotizen(){ const blob=new Blob([JSON.stringify({notizen:textarea.value})],{type:"application/json"}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="notizen.json"; a.click(); }
+function importNotizen(event){ const file=event.target.files[0]; const reader=new FileReader(); reader.onload=e=>{ const data=JSON.parse(e.target.result); textarea.value=data.notizen||""; speichernNotizen(); }; reader.readAsText(file); }
+
+// Finanzen
+const finanzenKey="meine_finanzen"; const tbody=document.querySelector("#finanzenTable tbody"); let finanzen=JSON.parse(localStorage.getItem(finanzenKey))||[];
+function renderFinanzen(){ tbody.innerHTML=""; finanzen.forEach((eintrag,index)=>{ const tr=document.createElement("tr"); tr.innerHTML=`<td><input type="date" value="${eintrag.datum}" onchange="updateFinanz(${index},'datum',this.value)"></td><td><input type="number" value="${eintrag.einnahmen}" onchange="updateFinanz(${index},'einnahmen',this.value)"></td><td><input type="number" value="${eintrag.ausgaben}" onchange="updateFinanz(${index},'ausgaben',this.value)"></td><td><input type="text" value="${eintrag.kategorie}" onchange="updateFinanz(${index},'kategorie',this.value)"></td><td><input type="text" value="${eintrag.notiz}" onchange="updateFinanz(${index},'notiz',this.value)"></td><td><button onclick="loeschenFinanz(${index})">Löschen</button></td>`; tbody.appendChild(tr); }); localStorage.setItem(finanzenKey,JSON.stringify(finanzen)); }
+function neuerFinanzEintrag(){ finanzen.push({datum:"",einnahmen:0,ausgaben:0,kategorie:"",notiz:""}); renderFinanzen(); }
+function updateFinanz(index,feld,wert){ finanzen[index][feld]=wert; localStorage.setItem(finanzenKey,JSON.stringify(finanzen)); }
+function loeschenFinanz(index){ finanzen.splice(index,1); renderFinanzen(); }
+function exportFinanzen(){ const blob=new Blob([JSON.stringify(finanzen)],{type:"application/json"}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="finanzen.json"; a.click(); }
+function importFinanzen(event){ const file=event.target.files[0]; const reader=new FileReader(); reader.onload=e=>{ finanzen=JSON.parse(e.target.result); renderFinanzen(); }; reader.readAsText(file); }
+renderFinanzen();
+
+// Kalender
+let heute=new Date(); let aktuellerMonat=heute.getMonth(); let aktuellesJahr=heute.getFullYear(); let ausgewaehlterTag=null;
+let kalender=JSON.parse(localStorage.getItem("mein_kalender"))||[];
+
+function renderKalender(monat,jahr){
+  const raster=document.getElementById('kalenderRaster'); raster.innerHTML="";
+  const monatJahrSpan=document.getElementById('monatJahr');
+  const monate=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+  monatJahrSpan.textContent=`${monate[monat]} ${jahr}`;
+  const ersterTag=new Date(jahr,monat,1).getDay();
+  const letzteDatum=new Date(jahr,monat+1,0).getDate();
+  for(let i=0;i<ersterTag;i++){ const leer=document.createElement('div'); raster.appendChild(leer);}
+  for(let tag=1;tag<=letzteDatum;tag++){
+    const tagDiv=document.createElement('div'); tagDiv.textContent=tag;
+    tagDiv.style.padding="6px"; tagDiv.style.textAlign="center"; tagDiv.style.cursor="pointer"; tagDiv.style.borderRadius="4px";
+    const datumStr=`${jahr}-${String(monat+1).padStart(2,'0')}-${String(tag).padStart(2,'0')}`;
+    const eintrag = kalender.find(e=>e.datum===datumStr);
+    if(eintrag){
+      if(document.body.classList.contains('dark-mode')){
+        tagDiv.style.backgroundColor='#ff4c4c';
+      } else {
+        tagDiv.style.backgroundColor='#40E0D0';
+      }
+      tagDiv.style.color="#fff";
+    }
+    tagDiv.onclick=()=>{ ausgewaehlterTag=datumStr; document.getElementById('kalenderNotizBox').style.display="block"; document.getElementById('kalenderNotizInput').value=eintrag?eintrag.notiz:""; }
+    raster.appendChild(tagDiv);
+  }
+}
+function prevMonat(){ aktuellerMonat--; if(aktuellerMonat<0){aktuellerMonat=11; aktuellesJahr--;} renderKalender(aktuellerMonat,aktuellesJahr);}
+function nextMonat(){ aktuellerMonat++; if(aktuellerMonat>11){aktuellerMonat=0; aktuellesJahr++;} renderKalender(aktuellerMonat,aktuellesJahr);}
+function speicherKalenderNotiz(){ const notiz=document.getElementById('kalenderNotizInput').value; if(!ausgewaehlterTag){alert("Wähle zuerst einen Tag"); return;} const index=kalender.findIndex(e=>e.datum===ausgewaehlterTag); if(index>=0){ kalender[index].notiz=notiz;} else{ kalender.push({datum:ausgewaehlterTag, notiz}); } localStorage.setItem("mein_kalender",JSON.stringify(kalender)); document.getElementById('kalenderNotizInput').value=""; document.getElementById('kalenderNotizBox').style.display="none"; renderKalender(aktuellerMonat,aktuellesJahr);}
+renderKalender(aktuellerMonat,aktuellesJahr);
+</script>
+</body>
+</html>
